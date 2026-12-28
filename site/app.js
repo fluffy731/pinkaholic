@@ -60,6 +60,22 @@
   var cards = $("#pack-cards");
   function balls(n) { return n + " balls"; }
   function each(p) { return money(Math.round((p.price / p.qty) * 100) / 100) + " a ball"; }
+  // Ball positions for each set: [left %, bottom %, width %, layer, turn]. The printed ball sits at the front.
+  function pile(n) {
+    var rows = n <= 3 ? [[2, 38, 20, [14, 48]], [1, 46, 0, [27]]]
+      : n <= 6 ? [[3, 28, 30, [8, 36, 64]], [3, 32, 0, [2, 34, 66]]]
+      : [[4, 21, 46, [6, 28, 50, 72]], [4, 23, 23, [2, 26, 50, 74]], [4, 25, 0, [0, 25, 50, 75]]];
+    var out = [], turns = [12, -30, 64, -8, 140, 22, -70, 95, 4, -120, 40, -16];
+    rows.forEach(function (r, ri) {
+      r[3].forEach(function (left) { out.push([left, r[2], r[1], ri + 1, turns[out.length % turns.length]]); });
+    });
+    var front = out.slice(-r0(rows));
+    var mid = front[Math.floor((front.length - 1) / 2)];
+    out.splice(out.indexOf(mid), 1);
+    mid[4] = 0;
+    return [mid].concat(out);
+  }
+  function r0(rows) { return rows[rows.length - 1][3].length; }
   cfg.packs.forEach(function (p) {
     var lab = document.createElement("label");
     lab.innerHTML = '<input type="radio" name="pack" value="' + p.id + '"' + (p.featured ? " checked" : "") + ">" +
@@ -67,14 +83,11 @@
       (p.featured ? "<em>Gift can</em>" : "") + "</span>";
     pick.appendChild(lab);
 
-    // The tile shows what arrives: the gift can, or a row of balls.
-    var look;
-    if (p.id === "can") {
-      look = '<svg class="pack__can" viewBox="0 0 200 612" aria-hidden="true"><use href="#can"/></svg>';
-    } else {
-      look = '<span class="pack__balls" style="--cols:' + Math.min(p.qty, 6) + '" aria-hidden="true">' +
-        new Array(p.qty + 1).join("<i></i>") + "</span>";
-    }
+    // The tile shows what arrives: the balls themselves, resting together like a still life.
+    var look = '<span class="pile" aria-hidden="true">' + pile(p.qty).map(function (b, i) {
+      return '<img src="assets/' + (i === 0 ? "sample-chloe-jack.webp" : "ball.webp") + '" alt="" loading="lazy" style="left:' + b[0] +
+        "%;bottom:" + b[1] + "%;width:" + b[2] + "%;z-index:" + b[3] + ";transform:rotate(" + b[4] + 'deg)">';
+    }).join("") + "</span>";
     var card = document.createElement("article");
     card.className = "pack" + (p.featured ? " pack--featured" : "");
     card.innerHTML = (p.featured ? '<span class="pack__badge">Gift can</span>' : "") +
@@ -84,7 +97,7 @@
       "<p>" + p.note + "</p>" +
       '<div class="pack__price">' + money(p.price) + "</div>" +
       '<div class="pack__each">' + (p.qty > 1 ? each(p) : "Tracked delivery included") + "</div>" +
-      '<a class="btn" href="#design" data-pack="' + p.id + '">Choose ' + p.name.replace(/^The /, "the ") + "</a>";
+      '<a class="pack__go" href="#design" data-pack="' + p.id + '">Personalise ' + p.name.replace(/^The /, "the ") + "</a>";
     cards.appendChild(card);
   });
 
@@ -380,7 +393,7 @@
     $$(".occ").forEach(function (o) {
       var s = JSON.parse(o.dataset.sample);
       var c = $("canvas", o);
-      fitCanvas(c, 460);
+      fitCanvas(c, 1100);
       Ball.render(c, { lines: [s.line1, s.line2], font: s.font, ink: s.ink });
     });
   }
