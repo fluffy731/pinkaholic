@@ -1,81 +1,71 @@
-# Linking pinkaholic.com.au (GoDaddy) to GitHub Pages
+# Hosting pinkaholic.com.au on Cloudflare
 
-The site is already live at https://fluffy731.github.io/pinkaholic/. These steps put it on https://pinkaholic.com.au, with www redirecting to it.
+**Decision (29 December 2026):** the site moves from GitHub Pages to Cloudflare Pages. GitHub's terms don't allow Pages to host an online shop ([GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). The code stays in this repo, and the domain stays registered at GoDaddy.
 
-> **Hosting decision (20 Oct 2026):** staying on GitHub Pages. GitHub's terms say Pages isn't for running "an online business, e-commerce site" ([GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). The owner accepts that risk. If GitHub ever objects, the same repo can be hosted on Cloudflare Pages or Netlify with only DNS changes.
+**Status:** GitHub Pages is still serving the live site. It stays on until the domain is confirmed working on Cloudflare (step 5).
 
-Do the steps in this order. Verifying the domain first stops anyone else from claiming it on GitHub.
+The order matters: nothing here takes the site offline if the steps are done in sequence.
 
-## 1. Verify the domain with GitHub (about 5 minutes, then wait)
+## 1. Create the Cloudflare Pages project
 
-1. On GitHub, open your profile picture → **Settings** → **Pages** (under "Code, planning, and automation").
-2. Click **Add a domain**, type `pinkaholic.com.au`, then click **Add domain**.
-3. GitHub shows a TXT record. It looks like:
-   - Name: `_github-pages-challenge-fluffy731`
-   - Value: a long random code
-4. Keep that page open and do step 2 below. Come back later and click **Verify**.
+1. In the Cloudflare dashboard, open **Workers & Pages** → **Create application**. The screen offers Workers first; use the link at the bottom to continue to **Pages**, then **Import an existing Git repository**.
+2. Connect GitHub and give Cloudflare access to `fluffy731/pinkaholic` only.
+3. Use these settings:
 
-## 2. Add the DNS records at GoDaddy
+| Setting | Value |
+|---|---|
+| Project name | `pinkaholic` |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | leave blank |
+| Build output directory | `site` |
+| Root directory | leave blank |
 
-1. Sign in at godaddy.com → **My Products** → next to pinkaholic.com.au click **DNS** (or **Manage DNS**).
-2. **Delete** any existing `A` record with Name `@` that points to "Parked" or a GoDaddy IP. Also delete any `CNAME` with Name `www` that points to `@` or a GoDaddy address. Leave `NS`, `SOA` and any `MX` (email) records alone.
-3. Add these records with **Add New Record**:
+4. **Save and Deploy**, then open the `pages.dev` address it gives you. It shows whatever is on `main`.
 
-| Type | Name | Value | TTL |
-|---|---|---|---|
-| TXT | `_github-pages-challenge-fluffy731` | the code from step 1 | 1 hour |
-| A | `@` | `185.199.108.153` | 1 hour |
-| A | `@` | `185.199.109.153` | 1 hour |
-| A | `@` | `185.199.110.153` | 1 hour |
-| A | `@` | `185.199.111.153` | 1 hour |
-| AAAA | `@` | `2606:50c0:8000::153` | 1 hour |
-| AAAA | `@` | `2606:50c0:8001::153` | 1 hour |
-| AAAA | `@` | `2606:50c0:8002::153` | 1 hour |
-| AAAA | `@` | `2606:50c0:8003::153` | 1 hour |
-| CNAME | `www` | `fluffy731.github.io` | 1 hour |
+Every push to `main` now publishes to Cloudflare as well as GitHub Pages. Other branches get their own preview address, which anyone with the link can open. `site/_headers` keeps the `pages.dev` addresses out of search results.
 
-For the TXT record, GoDaddy adds `.pinkaholic.com.au` itself, so enter only `_github-pages-challenge-fluffy731` as the Name.
+## 2. Copy the DNS records
 
-4. If GoDaddy shows a **Forwarding** section for the domain, make sure it's off. Forwarding overrides the A records.
+1. At GoDaddy, open the domain's **DNS** page and take a screenshot of every record. This is the backup.
+2. In Cloudflare, add the domain `pinkaholic.com.au` on the Free plan. It scans for the existing records, but [the scan can miss some](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/).
+3. Compare the result with the screenshot and add anything missing. **Email depends on the `MX` records and the `TXT` records** (SPF, DKIM, DMARC), so check those first. They must be exactly the same.
+4. Keep the four GitHub `A` records, the `AAAA` records and the `www` record for now, set to **DNS only** (grey cloud). They keep the current site up during the move.
 
-## 3. Check the DNS has updated
+## 3. Change the nameservers
 
-Changes usually show within 30 minutes and can take up to 48 hours. To check, run this in a terminal:
+1. At GoDaddy, check **DNSSEC** is off for the domain. If it's on, turn it off and wait a day before continuing. Changing nameservers with it on can take the domain offline.
+2. In GoDaddy → the domain → **Nameservers** → **Change**, choose to use your own, and enter the two names Cloudflare shows. Copy them exactly.
+3. Wait for Cloudflare's email saying the domain is **Active**. It can take up to 24 hours.
+4. Send an email to and from an address at the domain, if there is one, to check it still works.
 
-```bash
-nslookup pinkaholic.com.au
-```
+## 4. Point the domain at the Cloudflare site
 
-You should see the four `185.199.x.153` addresses. Then go back to GitHub Settings → Pages and click **Verify** on the domain.
+Only after the domain is **Active**, and once step 1's `pages.dev` address works:
 
-## 4. Point the site at the domain
+1. **Workers & Pages** → `pinkaholic` → **Custom domains** → **Set up a custom domain** → `pinkaholic.com.au`. If Cloudflare says a record already exists, delete the four `A` and four `AAAA` records for `@` that point to GitHub, then add it again straight away. Don't add the `CNAME` by hand first; that causes a 522 error.
+2. Do the same for `www.pinkaholic.com.au`, removing the old `www` record that points to `fluffy731.github.io`.
+3. **Rules** → **Redirect Rules** → use the **Redirect from WWW to root** template, so there's one address.
+4. **SSL/TLS** → **Edge Certificates** → turn on **Always Use HTTPS**.
 
-Leave this until step 3 shows the GitHub addresses. Setting it earlier makes the github.io link redirect to GoDaddy's parked page.
+## 5. Check, then retire GitHub Pages
 
-1. Open https://github.com/fluffy731/pinkaholic/settings/pages
-2. Under **Custom domain**, type `pinkaholic.com.au` and click **Save**. GitHub runs a DNS check, which should go green.
-3. Wait until the HTTPS certificate is issued (up to an hour), then tick **Enforce HTTPS**.
+Check on a phone using mobile data as well as on a computer:
 
-Or ask Claude to run it for you:
+- https://pinkaholic.com.au opens with a padlock
+- https://www.pinkaholic.com.au goes to the address without www
+- the ball designer, the bag and "Email my order" work
+- email at the domain still arrives
 
-```bash
-gh api -X PUT repos/fluffy731/pinkaholic/pages -f cname=pinkaholic.com.au -F https_enforced=true
-```
+Once Solomon confirms, remove `.github/workflows/pages.yml` and turn Pages off in the repo's settings. Until then, leave both alone.
 
-Once it's saved, https://www.pinkaholic.com.au and https://fluffy731.github.io/pinkaholic/ both redirect to https://pinkaholic.com.au.
+## Undoing the move
 
-## 5. Email at the domain (optional)
+Put GoDaddy's original nameservers back (they're on the backup screenshot). The old records at GoDaddy still point to GitHub Pages, so the site returns there within a day.
 
-The site's contact address is `hello@pinkaholic.com.au` (set in `site/config.js`). That address only works once you set up email for the domain. Options:
+## Good to know
 
-- **GoDaddy email forwarding**: forwards hello@ to your Gmail. Check whether your GoDaddy plan includes it.
-- **Cloudflare Email Routing**: free forwarding, but you'd need to move the domain's DNS to Cloudflare.
-- **Google Workspace or Microsoft 365**: a full mailbox, about A$10 a month.
-
-Each one gives you MX records to add in GoDaddy's DNS page next to the records above. Adding them doesn't affect the website.
-
-## If something goes wrong
-
-- **"Domain does not resolve to the GitHub Pages server"**: an old GoDaddy A record or forwarding is still in place. Remove it and wait.
-- **The certificate never arrives**: remove the custom domain in GitHub, wait a few minutes, then add it again.
-- **The `.com.au` domain shows as inactive**: auDA needs your ABN or business details to stay current. Check the domain's status in GoDaddy.
+- Cloudflare drops `.html` from addresses: `/tennis-balls.html` becomes `/tennis-balls`, and anything after `?` or `#` is kept. The links work on both hosts.
+- Unknown addresses show `site/404.html`.
+- The checkout Worker accepts orders only from the domains listed in `worker/wrangler.toml` (`ALLOWED_ORIGINS`). To test card checkout from a `pages.dev` address, add that address there first.
+- `hello@pinkaholic.com.au` only works if email is set up for the domain. If it isn't, Cloudflare **Email Routing** can forward it to Gmail for free. Don't turn that on if the domain already has a mailbox, because it replaces the `MX` records.

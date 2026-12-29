@@ -2,8 +2,9 @@
 
 Personalised pink tennis balls, delivered across Australia and New Zealand.
 
-- Live site: https://pinkaholic.com.au (GitHub Pages; DNS notes in [docs/domain-setup.md](docs/domain-setup.md))
-- Every push to `main` that changes `site/` deploys to GitHub Pages.
+- Live site: https://pinkaholic.com.au
+- Hosting: moving from GitHub Pages to Cloudflare Pages. Steps and settings are in [docs/domain-setup.md](docs/domain-setup.md).
+- Every push to `main` that changes `site/` publishes to the live site. GitHub Pages stays on until the domain is confirmed on Cloudflare.
 
 ## Where things are
 
@@ -11,6 +12,9 @@ Personalised pink tennis balls, delivered across Australia and New Zealand.
 |---|---|
 | `site/` | The website. Plain HTML, CSS and JS, with no build step |
 | `site/config.js` | Prices, sets, delivery estimate and checkout settings. Edit this to change the shop |
+| `site/index.html` | The brand home page |
+| `site/tennis-balls.html` | The ball designer (`app.js`) and its questions |
+| `site/_headers`, `site/404.html` | Cloudflare Pages: headers, and the page for unknown addresses |
 | `site/ball.js` | Draws the realistic pink ball, with the customer's text and logo wrapped onto it |
 | `site/cart.js` | The bag: saved designs, the slide-out drawer and checkout |
 | `worker/` | Checkout Worker (Cloudflare): creates Stripe Checkout sessions and hands paid orders to the factory |
@@ -57,6 +61,12 @@ python -m http.server 8765
 ```
 
 Then open http://localhost:8765/site/.
+
+To see it exactly as Cloudflare Pages serves it (short addresses, 404 page):
+
+```bash
+npx wrangler pages dev site
+```
 
 To try the whole checkout without Stripe keys, also run the Worker with a fake Stripe:
 

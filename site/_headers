@@ -1,0 +1,5 @@
+# Cloudflare Pages. Keep the pages.dev copies out of search results; only pinkaholic.com.au should be listed.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
