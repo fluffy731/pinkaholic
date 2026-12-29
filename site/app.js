@@ -34,77 +34,15 @@
     if (c.width !== px) { c.width = px; c.height = px; }
   }
 
-  // ---------- Static bits from config ----------
-  $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
-  $$("[data-mail]").forEach(function (el) { el.href = "mailto:" + cfg.contactEmail; });
-  $$("[data-insta]").forEach(function (el) { el.href = cfg.instagram; el.rel = "noopener"; });
-
-  // ---------- Header: phone menu, and a hairline once the page scrolls ----------
-  var top = $(".top"), menu = $("#menu"), menuBtn = $("#menu-btn");
-  function setMenu(open) {
-    menu.classList.toggle("is-open", open);
-    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    menuBtn.textContent = open ? "Close" : "Menu";
-    onScroll();
-  }
-  menuBtn.addEventListener("click", function () { setMenu(!menu.classList.contains("is-open")); });
-  menu.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && menu.classList.contains("is-open")) { setMenu(false); menuBtn.focus(); }
-  });
-  // White over the top of the hero; ivory as soon as the page moves (or always, on pages without a hero).
-  var heroEl = $(".hero");
-  function onScroll() {
-    var solid = !heroEl || window.scrollY > 40 || menu.classList.contains("is-open");
-    top.classList.toggle("is-solid", solid);
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
   // ---------- Sets ----------
   var pick = $("#pack-pick");
-  var cards = $("#pack-cards");
   function balls(n) { return n + " balls"; }
-  function each(p) { return money(Math.round((p.price / p.qty) * 100) / 100) + " a ball"; }
-  // Ball positions for each set: [left %, bottom %, width %, layer, turn]. The printed ball sits at the front.
-  function pile(n) {
-    var rows = n <= 3 ? [[2, 38, 20, [14, 48]], [1, 46, 0, [27]]]
-      : n <= 6 ? [[3, 28, 30, [8, 36, 64]], [3, 32, 0, [2, 34, 66]]]
-      : [[4, 21, 46, [6, 28, 50, 72]], [4, 23, 23, [2, 26, 50, 74]], [4, 25, 0, [0, 25, 50, 75]]];
-    var out = [], turns = [12, -30, 64, -8, 140, 22, -70, 95, 4, -120, 40, -16];
-    rows.forEach(function (r, ri) {
-      r[3].forEach(function (left) { out.push([left, r[2], r[1], ri + 1, turns[out.length % turns.length]]); });
-    });
-    var front = out.slice(-r0(rows));
-    var mid = front[Math.floor((front.length - 1) / 2)];
-    out.splice(out.indexOf(mid), 1);
-    mid[4] = 0;
-    return [mid].concat(out);
-  }
-  function r0(rows) { return rows[rows.length - 1][3].length; }
   cfg.packs.forEach(function (p) {
     var lab = document.createElement("label");
     lab.innerHTML = '<input type="radio" name="pack" value="' + p.id + '"' + (p.featured ? " checked" : "") + ">" +
       "<span><b>" + p.name.replace(/^The /, "") + "</b><small>" + money(p.price) + "</small>" +
       "<em>" + balls(p.qty) + (p.featured ? ", gift can" : "") + "</em></span>";
     pick.appendChild(lab);
-
-    // The tile shows what arrives: the balls themselves, resting together like a still life.
-    var look = '<span class="pile" aria-hidden="true">' + pile(p.qty).map(function (b, i) {
-      return '<img' + (i === 0 ? ' class="pile__front"' : "") + ' src="assets/' + (i === 0 ? "sample-chloe-jack.webp" : "ball.webp") + '" alt="" loading="lazy" style="left:' + b[0] +
-        "%;bottom:" + b[1] + "%;width:" + b[2] + "%;z-index:" + b[3] + ";transform:rotate(" + b[4] + 'deg)">';
-    }).join("") + "</span>";
-    var card = document.createElement("article");
-    card.className = "pack" + (p.featured ? " pack--featured" : "");
-    card.innerHTML =
-      '<div class="pack__look">' + look + "</div>" +
-      "<h3>" + p.name + "</h3>" +
-      '<span class="pack__qty">' + balls(p.qty) + "</span>" +
-      "<p>" + p.note + "</p>" +
-      '<div class="pack__price">' + money(p.price) + "</div>" +
-      '<div class="pack__each">' + (p.qty > 1 ? each(p) : "Tracked delivery included") + "</div>" +
-      '<a class="pack__go" href="#design" data-pack="' + p.id + '">Personalise ' + p.name.replace(/^The /, "the ") + "</a>";
-    cards.appendChild(card);
   });
 
   // ---------- Designer state ----------
@@ -363,8 +301,6 @@
   };
 
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-pack]");
-    if (t) { check("pack", t.dataset.pack); render(); }
     var chip = e.target.closest("[data-idea]");
     if (chip) useIdea(JSON.parse(chip.dataset.idea));
     var occ = e.target.closest(".occ .link");
@@ -373,17 +309,6 @@
       $("#design").scrollIntoView({ behavior: "smooth" });
     }
   });
-
-  // ---------- Hero: the photo of a printed ball (motion.js carries it down to the Trio) ----------
-  var hero = $("#hero-ball");
-  var heroPhoto = new Image();
-  heroPhoto.src = "assets/sample-chloe-jack.webp";
-  var heroPhotoReady = heroPhoto.decode ? heroPhoto.decode().catch(function () {}) : Promise.resolve();
-  function drawHero() {
-    fitCanvas(hero, 680);
-    if (heroPhoto.naturalWidth) { Ball.photo(hero, heroPhoto); return; }
-    Ball.render(hero, { lines: ["Chloe & Jack", "12.03.27"], font: "script", ink: "wine" });
-  }
 
   function drawOccasions() {
     $$(".occ").forEach(function (o) {
@@ -408,10 +333,18 @@
     new IntersectionObserver(function (en) { orderVisible = en[0].isIntersecting; sync(); }).observe($("#order"));
   }
 
+  // ---------- Arriving from the home page (?set=six) or from Edit in the bag on another page (?edit=id) ----------
+  var params = new URLSearchParams(location.search);
+  if (params.get("set")) check("pack", params.get("set"));
+  if (params.get("edit")) {
+    var toEdit = window.PinkaholicCart.get(params.get("edit"));
+    if (toEdit) Ball.ready.then(function () { window.PinkaholicDesigner.load(toEdit); });
+  }
+  if (params.has("set") || params.has("edit")) history.replaceState(null, "", location.pathname + location.hash);
+
   // ---------- Start ----------
-  Promise.all([Ball.ready, heroPhotoReady]).then(function () {
+  Ball.ready.then(function () {
     render();
-    drawHero();
     // Render the smaller balls after the main ones so the page settles quickly.
     setTimeout(drawOccasions, 60);
   });
@@ -419,6 +352,6 @@
   var resizeTimer;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { render(); drawHero(); drawOccasions(); }, 200);
+    resizeTimer = setTimeout(function () { render(); drawOccasions(); }, 200);
   });
 })();
