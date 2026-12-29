@@ -45,13 +45,19 @@
     menu.classList.toggle("is-open", open);
     menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
     menuBtn.textContent = open ? "Close" : "Menu";
+    onScroll();
   }
   menuBtn.addEventListener("click", function () { setMenu(!menu.classList.contains("is-open")); });
   menu.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && menu.classList.contains("is-open")) { setMenu(false); menuBtn.focus(); }
   });
-  function onScroll() { top.classList.toggle("is-scrolled", window.scrollY > 8); }
+  // White over the top of the hero; ivory as soon as the page moves (or always, on pages without a hero).
+  var heroEl = $(".hero");
+  function onScroll() {
+    var solid = !heroEl || window.scrollY > 40 || menu.classList.contains("is-open");
+    top.classList.toggle("is-solid", solid);
+  }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
@@ -85,12 +91,12 @@
 
     // The tile shows what arrives: the balls themselves, resting together like a still life.
     var look = '<span class="pile" aria-hidden="true">' + pile(p.qty).map(function (b, i) {
-      return '<img src="assets/' + (i === 0 ? "sample-chloe-jack.webp" : "ball.webp") + '" alt="" loading="lazy" style="left:' + b[0] +
+      return '<img' + (i === 0 ? ' class="pile__front"' : "") + ' src="assets/' + (i === 0 ? "sample-chloe-jack.webp" : "ball.webp") + '" alt="" loading="lazy" style="left:' + b[0] +
         "%;bottom:" + b[1] + "%;width:" + b[2] + "%;z-index:" + b[3] + ";transform:rotate(" + b[4] + 'deg)">';
     }).join("") + "</span>";
     var card = document.createElement("article");
     card.className = "pack" + (p.featured ? " pack--featured" : "");
-    card.innerHTML = (p.featured ? '<span class="pack__badge">Gift can</span>' : "") +
+    card.innerHTML =
       '<div class="pack__look">' + look + "</div>" +
       "<h3>" + p.name + "</h3>" +
       '<span class="pack__qty">' + balls(p.qty) + "</span>" +
@@ -368,26 +374,16 @@
     }
   });
 
-  // ---------- Hero: type a name, see it printed ----------
+  // ---------- Hero: the photo of a printed ball (motion.js carries it down to the Trio) ----------
   var hero = $("#hero-ball");
-  var tryName = $("#try-name");
-  // A photo of a printed ball until someone types; then their name, printed live.
   var heroPhoto = new Image();
   heroPhoto.src = "assets/sample-chloe-jack.webp";
   var heroPhotoReady = heroPhoto.decode ? heroPhoto.decode().catch(function () {}) : Promise.resolve();
   function drawHero() {
     fitCanvas(hero, 680);
-    var name = tryName.value.trim();
-    if (!name && heroPhoto.naturalWidth) { Ball.photo(hero, heroPhoto); return; }
-    Ball.render(hero, { lines: name ? [name.slice(0, 24), ""] : ["Chloe & Jack", "12.03.27"], font: "script", ink: "wine" });
+    if (heroPhoto.naturalWidth) { Ball.photo(hero, heroPhoto); return; }
+    Ball.render(hero, { lines: ["Chloe & Jack", "12.03.27"], font: "script", ink: "wine" });
   }
-  tryName.addEventListener("input", drawHero);
-  $("#try").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var name = tryName.value.trim();
-    if (name) apply({ line1: name, line2: "", font: "script", ink: "wine" });
-    $("#design").scrollIntoView({ behavior: "smooth" });
-  });
 
   function drawOccasions() {
     $$(".occ").forEach(function (o) {

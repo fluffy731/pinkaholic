@@ -12,7 +12,9 @@
   <meta name="theme-color" content="#F6F1EA">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Cinzel:wght@600&family=Great+Vibes&family=Hanken+Grotesk:wght@700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,600&family=Cinzel:wght@600&family=Great+Vibes&family=Hanken+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,401&f[]=switzer@400,500&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/sample-chloe-jack.webp" type="image/webp">
   <link rel="preload" as="image" href="assets/ball.webp" type="image/webp">
   <link rel="stylesheet" href="styles.css">
@@ -72,16 +74,18 @@
     </defs>
   </svg>
 
-  <p class="notice">Delivery to Australia &amp; New Zealand, included in every price<span class="notice__more"> &nbsp;·&nbsp; Printed to order</span></p>
 
-  <header class="top">
+  <header class="top" id="top-bar">
     <nav class="top__nav" id="menu" aria-label="Main">
-      <a href="#packs">Collection</a>
+      <a href="#packs">Sets</a>
       <a href="#design">Personalise</a>
       <a href="#occasions">Occasions</a>
       <a href="#faq">Questions</a>
     </nav>
-    <a class="top__logo" href="#top" aria-label="Pinkaholic home"><img src="assets/logo.svg" alt="" width="200" height="54"></a>
+    <a class="top__logo" href="#top" aria-label="Pinkaholic home">
+      <img class="top__logo-light" src="assets/logo-on-dark.svg" alt="" width="200" height="54">
+      <img class="top__logo-dark" src="assets/logo.svg" alt="" width="200" height="54">
+    </a>
     <div class="top__actions">
       <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
       <a class="top__mail" data-mail href="#">Contact</a>
@@ -94,35 +98,27 @@
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__set" aria-hidden="true"></div>
+      <img class="hero__back" src="assets/ball.webp" alt="" width="900" height="900">
+      <canvas class="ball-canvas hero__ball" id="hero-ball" width="640" height="640" role="img" aria-label="A pink tennis ball printed with Chloe &amp; Jack and a date"></canvas>
       <div class="hero__copy">
-        <div>
-          <p class="eyebrow">No. 01 &nbsp;·&nbsp; The Trio, in its gift can</p>
-          <h1 id="hero-title">A pink ball,<br><em>with your name on it.</em></h1>
-          <p class="hero__lede">Soft pink felt tennis balls, printed to order with a name, a date or your crest. For wedding tables, for the doubles partner who never misses, for the friend who has everything but this.</p>
-          <form class="try" id="try" novalidate>
-            <label class="try__label" for="try-name">Try a name</label>
-            <div class="try__row">
-              <input id="try-name" type="text" autocomplete="off" spellcheck="false" placeholder="Chloe &amp; Jack" aria-describedby="try-note">
-              <button class="btn" type="submit">Personalise yours</button>
-            </div>
-          </form>
+        <h1 id="hero-title">Your name, on a pink&nbsp;ball.</h1>
+        <p class="hero__lede">Pink felt tennis balls, printed to order and delivered across Australia and New Zealand.</p>
+        <div class="hero__actions">
+          <a class="btn" href="#design">Personalise yours</a>
+          <a class="hero__link" href="#packs">See the sets</a>
         </div>
-        <p class="hero__meta" id="try-note"><span>From A$39.95</span><span>Printed to order</span><span>Delivered to AU &amp; NZ</span></p>
       </div>
-      <figure class="hero__art">
-        <img class="hero__back" src="assets/ball.webp" alt="" width="900" height="900">
-        <canvas class="ball-canvas hero__ball" id="hero-ball" width="640" height="640" role="img" aria-label="A pink tennis ball printed with a name"></canvas>
-        <figcaption>Shown in wine ink, script lettering</figcaption>
-      </figure>
+      <p class="hero__price">From A$39.95, delivery included</p>
     </section>
 
     <section class="packs" id="packs" aria-labelledby="packs-title">
       <div class="packs__head">
-        <h2 id="packs-title">The collection</h2>
-        <p>One design on every ball in the set. Prices in Australian dollars, including GST and tracked delivery.</p>
+        <h2 id="packs-title">The sets</h2>
+        <p>One design on every ball. Prices include GST and tracked delivery.</p>
       </div>
       <div class="pack-cards" id="pack-cards"></div>
-      <p class="packs__more"><span>By arrangement</span> Twenty-four or more, or a different name on every ball, from A$8.95 each. <a data-mail href="#">Write to us</a></p>
+      <p class="packs__more">Twenty-four or more, or a different name on every ball: from A$8.95 each. <a data-mail href="#">Write to us</a></p>
     </section>
 
     <section class="designer" id="design" aria-labelledby="design-title">
@@ -136,8 +132,7 @@
 
         <form class="designer__form" id="designer" novalidate>
           <header class="designer__head">
-            <p class="eyebrow">The atelier</p>
-            <h2 id="design-title">Personalise <em>yours</em></h2>
+            <h2 id="design-title">Personalise yours</h2>
             <p>Your words, your crest, or both. Two lines, up to fourteen letters each.</p>
           </header>
 
@@ -241,8 +236,7 @@
 
     <section class="occasions" id="occasions" aria-labelledby="occ-title">
       <div class="occasions__head">
-        <p class="eyebrow">For the occasion</p>
-        <h2 id="occ-title">Where they <em>end up</em></h2>
+        <h2 id="occ-title">Where they end up</h2>
       </div>
       <div class="occ-grid">
         <article class="occ" data-sample='{"line1":"Chloe & Jack","line2":"12.03.27","font":"script","ink":"wine"}'>
@@ -282,7 +276,7 @@
 
     <section class="how" id="how" aria-labelledby="how-title">
       <blockquote class="how__quote">Printed one order at a time. Every logo is checked by a person, and proofed to you, before it goes to print.</blockquote>
-      <h2 id="how-title" class="eyebrow">How an order works</h2>
+      <h2 id="how-title" class="how__title">How an order works</h2>
       <ol class="steps">
         <li><span class="steps__num" aria-hidden="true">I</span><h3>Personalise</h3><p>Choose your words, lettering and ink, and add a logo if you like.</p></li>
         <li><span class="steps__num" aria-hidden="true">II</span><h3>Printed for you</h3><p>Each ball is printed to order. Logo orders get an artwork check by email first.</p></li>
@@ -379,5 +373,8 @@
   <script src="ball.js"></script>
   <script src="cart.js"></script>
   <script src="app.js"></script>
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="motion.js" defer></script>
 </body>
 </html>
