@@ -9,7 +9,7 @@
   <meta property="og:title" content="Pinkaholic | Personalised pink tennis balls">
   <meta property="og:description" content="Your name, your words or your logo, printed on a pink tennis ball. Delivered across Australia and New Zealand.">
   <meta property="og:url" content="https://pinkaholic.com.au/">
-  <meta name="theme-color" content="#F6F1EA">
+  <meta name="theme-color" content="#12382B">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,600&family=Cinzel:wght@600&family=Great+Vibes&family=Hanken+Grotesk:wght@700&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@
       <div class="designer__grid">
         <div class="designer__stage">
           <div class="stage">
-            <canvas class="ball-canvas" id="preview" width="720" height="720" role="img" aria-label="Preview of your personalised pink tennis ball"></canvas>
+            <canvas class="ball-canvas stage__ball" id="preview" width="720" height="720" role="img" aria-label="Preview of your personalised pink tennis ball"></canvas>
           </div>
           <p class="preview-note">A preview. Ink on felt prints a touch softer than it looks on screen.</p>
         </div>
@@ -133,19 +133,9 @@
         <form class="designer__form" id="designer" novalidate>
           <header class="designer__head">
             <h2 id="design-title">Personalise yours</h2>
-            <p>Your words, your crest, or both. Two lines, up to fourteen letters each.</p>
+            <p>Two lines, up to fourteen letters each, a logo, or both.</p>
           </header>
-
-          <div class="ideas">
-            <p class="ideas__label" id="ideas-label">Start from an idea</p>
-            <div class="ideas__chips" role="group" aria-labelledby="ideas-label">
-              <button type="button" class="chip" data-idea='{"line1":"Chloe & Jack","line2":"12.03.27","font":"script","ink":"wine"}'>Wedding</button>
-              <button type="button" class="chip" data-idea='{"line1":"Bride Squad","line2":"","font":"serif","ink":"wine"}'>Hens</button>
-              <button type="button" class="chip" data-idea='{"line1":"Champion","line2":"2026","font":"caps","ink":"black"}'>Club</button>
-              <button type="button" class="chip" data-idea='{"line1":"Love all","line2":"","font":"modern","ink":"black"}'>Keepsake</button>
-            </div>
-            <p class="ideas__undo" id="idea-undo" role="status" hidden>Your design was replaced. <button type="button" class="link" id="idea-undo-btn">Undo</button></p>
-          </div>
+          <p class="ideas__undo" id="idea-undo" role="status" hidden>Your design was replaced. <button type="button" class="link" id="idea-undo-btn">Undo</button></p>
 
           <fieldset>
             <legend>Your words</legend>
@@ -156,7 +146,7 @@
               <p class="field__error" id="line1-error" hidden></p>
             </div>
             <div class="field">
-              <label for="line2">Second line <span class="opt">optional</span></label>
+              <label for="line2">Second line, optional</label>
               <input id="line2" name="line2" type="text" autocomplete="off" value="" aria-describedby="line2-count line2-error">
               <span class="count" id="line2-count"></span>
               <p class="field__error" id="line2-error" hidden></p>
@@ -184,12 +174,13 @@
           </fieldset>
 
           <fieldset>
-            <legend>Logo <span class="opt">optional</span></legend>
+            <legend class="sr">Logo</legend>
+            <details class="logo-more">
+            <summary><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4M3 13v4h14v-4"/></svg>Add a logo or crest</summary>
             <div class="upload" id="upload">
               <input type="file" id="logo-file" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-describedby="logo-help logo-msg">
               <label for="logo-file" class="upload__drop">
-                <img src="assets/rose.svg" alt="" width="34" height="35">
-                <strong id="logo-name">Add a logo or crest</strong>
+                                <strong id="logo-name">Add a logo or crest</strong>
                 <span id="logo-help">PNG with a transparent background works best. JPG, SVG or WebP up to 5 MB.</span>
               </label>
               <p class="field__error" id="logo-msg" role="alert" hidden></p>
@@ -210,6 +201,7 @@
               </div>
               <p class="hint">We'll email you to confirm your logo artwork before anything is printed.</p>
             </div>
+            </details>
           </fieldset>
 
           <fieldset>
@@ -218,11 +210,10 @@
           </fieldset>
 
           <div class="order" id="order">
-            <p class="order__total"><span>Price</span> <strong id="total" aria-live="polite"></strong></p>
+            <p class="order__total"><span class="order__eta" id="eta"></span> <strong id="total" aria-live="polite"></strong></p>
             <p class="order__ship" id="ship-note"></p>
             <p class="order__editing" id="editing" hidden>Editing a design in your bag. <button type="button" class="link" id="edit-cancel">Cancel</button></p>
             <button class="btn btn--wide" type="submit" id="order-btn">Add to bag</button>
-            <p class="order__eta" id="eta"></p>
           </div>
         </form>
       </div>

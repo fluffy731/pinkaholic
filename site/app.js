@@ -85,8 +85,8 @@
   cfg.packs.forEach(function (p) {
     var lab = document.createElement("label");
     lab.innerHTML = '<input type="radio" name="pack" value="' + p.id + '"' + (p.featured ? " checked" : "") + ">" +
-      "<span><b>" + p.name + "</b><small>" + balls(p.qty) + " · " + money(p.price) + "</small>" +
-      (p.featured ? "<em>Gift can</em>" : "") + "</span>";
+      "<span><b>" + p.name.replace(/^The /, "") + "</b><small>" + money(p.price) + "</small>" +
+      "<em>" + balls(p.qty) + (p.featured ? ", gift can" : "") + "</em></span>";
     pick.appendChild(lab);
 
     // The tile shows what arrives: the balls themselves, resting together like a still life.
@@ -211,7 +211,7 @@
     $("#total").textContent = money(p.price);
     $("#ship-note").textContent = balls(p.qty) + ". " + (free ? "Includes GST and tracked delivery" :
       "+ " + money(cfg.delivery.shippingFee) + " tracked delivery") + (d.hasLogo ? ". Logo artwork confirmed by email before printing." : ".");
-    $("#eta").innerHTML = "Order today, arrives around <b>" + addDays(cfg.delivery.minDays) + " – " + addDays(cfg.delivery.maxDays) + "</b>";
+    $("#eta").innerHTML = "Arrives around <b>" + addDays(cfg.delivery.minDays) + " – " + addDays(cfg.delivery.maxDays) + "</b>";
     $("#buybar-set").textContent = p.name + ", " + balls(p.qty);
     $("#buybar-total").textContent = money(p.price);
   }

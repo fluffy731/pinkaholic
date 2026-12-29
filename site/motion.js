@@ -74,6 +74,61 @@
     };
   });
 
+
+  // ---------- Sets → Personalise: the ball lifts out of the tile and flies into the preview ----------
+  // Same curve, 1.2s. The page scrolls under it, then the live preview takes over.
+  var preview = document.getElementById("preview");
+  var flying = false;
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest(".pack [data-pack]");
+    if (!link || !preview || flying) return;
+    if (!window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)").matches) return;
+    var from = link.closest(".pack").querySelector(".pile__front");
+    var design = document.getElementById("design");
+    if (!from || !design) return;
+    e.preventDefault();   // app.js still picks the set: its listener runs on the same click
+    flying = true;
+
+    var root = document.documentElement;
+    var behaviour = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    var a = from.getBoundingClientRect();
+    var startY = window.scrollY;
+    var endY = Math.min(design.getBoundingClientRect().top + startY - 88, root.scrollHeight - window.innerHeight);
+    var p = preview.getBoundingClientRect();
+    var to = { left: p.left, top: p.top + startY - endY, width: p.width };   // where the preview will be once scrolled
+
+    var ghost = from.cloneNode();
+    ghost.removeAttribute("class");
+    ghost.setAttribute("aria-hidden", "true");
+    Object.assign(ghost.style, {
+      position: "fixed", left: a.left + "px", top: a.top + "px", width: a.width + "px", height: "auto",
+      bottom: "auto", zIndex: 40, transform: "none", margin: 0, pointerEvents: "none",
+      filter: "drop-shadow(0 12px 10px rgba(70, 30, 40, .2))"
+    });
+    document.body.appendChild(ghost);
+    from.style.opacity = "0";
+    gsap.set(preview, { opacity: 0 });
+
+    var scroll = { y: startY };
+    gsap.timeline({
+      defaults: { duration: 1.2, ease: "power2.inOut" },
+      onComplete: function () {
+        gsap.to(preview, { opacity: 1, duration: 0.3, ease: "power2.out" });
+        gsap.to(ghost, { opacity: 0, duration: 0.3, ease: "power2.out", onComplete: function () {
+          ghost.remove();
+          from.style.opacity = "";
+          root.style.scrollBehavior = behaviour;
+          flying = false;
+          var first = document.getElementById("line1");
+          if (first) first.focus({ preventScroll: true });
+        } });
+      }
+    })
+      .to(scroll, { y: endY, onUpdate: function () { window.scrollTo(0, scroll.y); } }, 0)
+      .to(ghost, { left: to.left, top: to.top, width: to.width, filter: "drop-shadow(0 22px 18px rgba(70, 30, 40, .2))" }, 0);
+  });
+
   // Fonts change line heights, which moves the Trio tile: measure again once they're in.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
   window.addEventListener("load", function () { ScrollTrigger.refresh(); });
