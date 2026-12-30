@@ -1,29 +1,33 @@
 # Hosting pinkaholic.com.au on Cloudflare
 
-**Decision (29 December 2026):** the site moves from GitHub Pages to Cloudflare Pages. GitHub's terms don't allow Pages to host an online shop ([GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). The code stays in this repo, and the domain stays registered at GoDaddy.
+**Decision (29 December 2026):** the site moves from GitHub Pages to Cloudflare. GitHub's terms don't allow Pages to host an online shop ([GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). The code stays in this repo, and the domain stays registered at GoDaddy.
+
+Cloudflare's dashboard now sets new sites up as a **Worker with static files** instead of a Pages project. For this site that means the same files, still free, with slightly different screens.
 
 **Status:** GitHub Pages is still serving the live site. It stays on until the domain is confirmed working on Cloudflare (step 5).
 
-The order matters: nothing here takes the site offline if the steps are done in sequence.
+The order matters: done in sequence, these steps keep the site up apart from a possible short gap in step 4.
 
-## 1. Create the Cloudflare Pages project
+## 1. Create the project
 
-1. In the Cloudflare dashboard, open **Workers & Pages** → **Create application**. The screen offers Workers first; use the link at the bottom to continue to **Pages**, then **Import an existing Git repository**.
-2. Connect GitHub and give Cloudflare access to `fluffy731/pinkaholic` only.
-3. Use these settings:
+In the Cloudflare dashboard, open **Workers & Pages** → **Create application** → **From Git repository**, and choose `fluffy731/pinkaholic`. Fill the form in like this:
 
-| Setting | Value |
+| Field | Value |
 |---|---|
 | Project name | `pinkaholic` |
-| Production branch | `main` |
-| Framework preset | None |
 | Build command | leave blank |
-| Build output directory | `site` |
-| Root directory | leave blank |
+| Deploy command | `npx wrangler deploy --assets ./site --name pinkaholic --compatibility-date 2026-12-01` |
+| Preview command | `npx wrangler preview` |
+| Enable Preview builds | On |
+| Protect with Cloudflare Access | Off |
 
-4. **Save and Deploy**, then open the `pages.dev` address it gives you. It shows whatever is on `main`.
+If it asks for a production branch, use `main`. If it asks for a root directory, leave it blank or `/`.
 
-Every push to `main` now publishes to Cloudflare as well as GitHub Pages. Other branches get their own preview address, which anyone with the link can open. `site/_headers` keeps the `pages.dev` addresses out of search results.
+Select **Deploy**, then open the `workers.dev` address it gives you. It shows whatever is on `main`.
+
+The long deploy command works even before the settings file `wrangler.toml` reaches `main`. After that it can be shortened to `npx wrangler deploy`, but it doesn't have to be.
+
+Every push to `main` now publishes to Cloudflare as well as GitHub Pages. Other branches that contain `wrangler.toml` get their own preview address, which anyone with the link can open. `site/_headers` keeps the `workers.dev` addresses out of search results.
 
 ## 2. Copy the DNS records
 
@@ -41,12 +45,13 @@ Every push to `main` now publishes to Cloudflare as well as GitHub Pages. Other 
 
 ## 4. Point the domain at the Cloudflare site
 
-Only after the domain is **Active**, and once step 1's `pages.dev` address works:
+Only after the domain is **Active**, and once step 1's `workers.dev` address works. Do 1 to 3 in one sitting, because the site is down between deleting the old records and adding the domain:
 
-1. **Workers & Pages** → `pinkaholic` → **Custom domains** → **Set up a custom domain** → `pinkaholic.com.au`. If Cloudflare says a record already exists, delete the four `A` and four `AAAA` records for `@` that point to GitHub, then add it again straight away. Don't add the `CNAME` by hand first; that causes a 522 error.
-2. Do the same for `www.pinkaholic.com.au`, removing the old `www` record that points to `fluffy731.github.io`.
-3. **Rules** → **Redirect Rules** → use the **Redirect from WWW to root** template, so there's one address.
-4. **SSL/TLS** → **Edge Certificates** → turn on **Always Use HTTPS**.
+1. **DNS** → **Records**: delete the four `A` and four `AAAA` records for `@` that point to GitHub, and the `www` `CNAME` that points to `fluffy731.github.io`. Cloudflare [won't add a domain that still has a `CNAME`](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Leave `MX` and `TXT` records alone.
+2. **Workers & Pages** → `pinkaholic` → **Settings** → **Domains & Routes** → **Add** → **Custom Domain** → `pinkaholic.com.au`. Cloudflare creates the DNS record and the certificate.
+3. Do the same for `www.pinkaholic.com.au`.
+4. **Rules** → **Redirect Rules** → use the **Redirect from WWW to root** template, so there's one address.
+5. **SSL/TLS** → **Edge Certificates** → turn on **Always Use HTTPS**.
 
 ## 5. Check, then retire GitHub Pages
 
@@ -67,5 +72,5 @@ Put GoDaddy's original nameservers back (they're on the backup screenshot). The 
 
 - Cloudflare drops `.html` from addresses: `/tennis-balls.html` becomes `/tennis-balls`, and anything after `?` or `#` is kept. The links work on both hosts.
 - Unknown addresses show `site/404.html`.
-- The checkout Worker accepts orders only from the domains listed in `worker/wrangler.toml` (`ALLOWED_ORIGINS`). To test card checkout from a `pages.dev` address, add that address there first.
+- The checkout Worker accepts orders only from the domains listed in `worker/wrangler.toml` (`ALLOWED_ORIGINS`). To test card checkout from a `workers.dev` address, add that address there first.
 - `hello@pinkaholic.com.au` only works if email is set up for the domain. If it isn't, Cloudflare **Email Routing** can forward it to Gmail for free. Don't turn that on if the domain already has a mailbox, because it replaces the `MX` records.
