@@ -6,7 +6,9 @@
   function all(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 
   all("[data-year]", function (el) { el.textContent = new Date().getFullYear(); });
-  all("[data-insta]", function (el) { el.href = cfg.instagram; el.rel = "noopener"; });
+  all("[data-insta]", function (el) {
+    if (cfg.instagram) { el.href = cfg.instagram; el.rel = "noopener"; el.closest("li").hidden = false; }
+  });
   all("[data-mail]", function (el) {
     el.href = "mailto:" + cfg.contactEmail + (el.dataset.mail ? "?subject=" + encodeURIComponent(el.dataset.mail) : "");
   });
