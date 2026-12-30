@@ -24,13 +24,12 @@
     <a class="top__logo" href="./" aria-label="Pinkaholic home"><img src="assets/logo.svg" alt="" width="200" height="54"></a>
     <nav class="top__nav" aria-label="Main">
       <a href="#shop">Shop</a>
-      <a class="top__wide" href="#journal">Journal</a>
       <button class="bag-btn" type="button" id="bag-open" aria-haspopup="dialog" aria-controls="bag">Bag (<span id="bag-count">0</span>)</button>
     </nav>
   </header>
 
-  <!-- The pictures in assets/photos were made in Canva to set the mood.
-       Never use one to show a product: those photos must be real. -->
+  <!-- The pictures in assets/photos were made in Canva. Any that shows a product
+       carries an "Illustration" caption until a real photo replaces it. -->
   <main class="page">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__photo">
@@ -52,8 +51,11 @@
     </section>
 
     <section class="split split--flush" id="shop" aria-labelledby="balls-title">
-      <!-- Waiting for the real photo. Swap this div for <img> when it arrives. -->
-      <div class="slot"><p>Your photo goes here: three printed balls beside the open can, by a window</p></div>
+      <!-- A Canva picture until there is a real photo of three printed balls beside the can. Keep the caption while it stays. -->
+      <a class="trio" href="tennis-balls.html" aria-label="Design your own set of printed balls">
+        <img src="assets/photos/balls.webp" alt="Three pale pink tennis balls printed Chloe &amp; Jack, beside a clear can with a pink lid" width="1080" height="1080" loading="lazy">
+        <span>Illustration. Your print may look slightly different.</span>
+      </a>
       <div class="split__text">
         <h2 id="balls-title">Tennis balls, printed with a name</h2>
         <p class="intro">A name, a date or your club crest, on soft pink felt. Delivery is included in the price.</p>
@@ -82,30 +84,15 @@
       </div>
       <figure>
         <div class="photo" id="kitchen-photo"><img src="assets/photos/kitchen.webp" alt="Pink kitchen tools and a tea towel hanging on a wooden rail" width="1439" height="1080" loading="lazy"></div>
-        <figcaption>Placeholder picture made in Canva, not a real product</figcaption>
+        <figcaption>An illustration. The real range is still being chosen</figcaption>
       </figure>
-    </section>
-
-    <section class="journal" id="journal" aria-labelledby="journal-title">
-      <figure class="journal__tall">
-        <div class="photo"><img src="assets/photos/jumper.webp" alt="A pink cable-knit jumper over a white garden chair" width="867" height="1080" loading="lazy"></div>
-        <figcaption><b>The jumper that lives outside</b><span>Sample story, picture made in Canva</span></figcaption>
-      </figure>
-      <div class="journal__side">
-        <h2 id="journal-title">The <span class="sr">Pink</span><span class="hop hop--cap" aria-hidden="true"><i style="--n:0">P</i><i style="--n:1">ı<svg viewBox="0 0 20 18"><path d="M10 17.5C4 13 .5 9.600.5 5.700.5 2.900 2.700.8 5.300.8 7.200.8 9 1.800 10 3.500 11 1.800 12.800.8 14.700.8c2.600 0 4.800 2.100 4.800 4.900 0 3.900-3.500 7.300-9.500 11.800z"/></svg></i><i style="--n:2">n</i><i style="--n:3">k</i></span> Journal</h2>
-        <p class="intro">Pink things we like, whoever makes them.</p>
-        <figure>
-          <div class="photo"><img src="assets/photos/lunch.webp" alt="A glass of rosé and two roses on a pink tablecloth" width="1920" height="1080" loading="lazy"></div>
-          <figcaption><b>Lunch for two, mostly rosé</b><span>Sample story, picture made in Canva</span></figcaption>
-        </figure>
-      </div>
     </section>
 
     <section class="community" aria-labelledby="community-title">
       <div class="photo community__photo"><img src="assets/photos/linen.webp" alt="" width="1920" height="1080" loading="lazy"></div>
       <div class="community__text">
         <h2 id="community-title">Show us your <span class="sr">pink</span><span class="hop" aria-hidden="true"><i style="--n:0">p</i><i style="--n:1">ı<svg viewBox="0 0 20 18"><path d="M10 17.5C4 13 .5 9.600.5 5.700.5 2.900 2.700.8 5.300.8 7.200.8 9 1.800 10 3.500 11 1.800 12.800.8 14.700.8c2.600 0 4.800 2.100 4.800 4.900 0 3.900-3.500 7.300-9.500 11.800z"/></svg></i><i style="--n:2">n</i><i style="--n:3">k</i></span></h2>
-        <p>Tag <a data-insta href="#">@pinkaholic.au</a>. Our favourite each week goes on this page, with your name under it.</p>
+        <p>Tag <a data-insta href="#">@pinkaholic.au</a> and we will see it.</p>
       </div>
     </section>
   </main>
@@ -123,7 +110,6 @@
       <ul>
         <li><a href="#shop">Shop</a></li>
         <li><a href="tennis-balls.html">Tennis balls</a></li>
-        <li><a href="#journal">The Pink Journal</a></li>
       </ul>
       <ul>
         <li><a href="policies.html#shipping">Delivery</a></li>
