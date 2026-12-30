@@ -71,7 +71,7 @@
   zoom.className = "zoom";
   zoom.appendChild(frame.firstElementChild);
   frame.appendChild(zoom);
-  var picked = null,   // 0.15 below matches object-position in styles.css
+  var picked = null,   // 0.22 below matches object-position in styles.css
      SCALE = 1.7;
   var natW = +zoom.firstElementChild.getAttribute("width"), natH = +zoom.firstElementChild.getAttribute("height");
   function look(btn) {
@@ -79,7 +79,7 @@
     // The photo is cropped to fill its frame, so turn the photo's own percentages into frame positions first.
     var at = btn.dataset.at.split(",");
     var W = frame.clientWidth, H = frame.clientHeight, k = Math.max(W / natW, H / natH);
-    var x = (W - natW * k) * 0.15 + at[0] / 100 * natW * k, y = (H - natH * k) / 2 + at[1] / 100 * natH * k;
+    var x = (W - natW * k) * 0.22 + at[0] / 100 * natW * k, y = (H - natH * k) / 2 + at[1] / 100 * natH * k;
     var lim = function (v, size) { return Math.min(0, Math.max(size - size * SCALE, v)); };   // never show past the edge
     zoom.style.transformOrigin = "0 0";
     zoom.style.transform = "translate(" + lim(W / 2 - x * SCALE, W) + "px," + lim(H / 2 - y * SCALE, H) + "px) scale(" + SCALE + ")";

@@ -83,7 +83,7 @@ section[id] { scroll-margin-top: 80px; }
    The plane keeps the photo's 16:9 shape and covers the frame, so the card's input always lands on the card. */
 .hero { position: relative; color: var(--white); }
 .hero__photo { position: relative; height: calc(100svh - var(--head)); min-height: 560px; max-height: 1080px; overflow: hidden; container-type: size; background: #A8736A; }
-.hero__plane { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: max(100cqw, 178.1cqh); aspect-ratio: 1200 / 674; container-type: inline-size; }
+.hero__plane { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: max(100cqw, 177.8cqh); aspect-ratio: 1920 / 1080; container-type: inline-size; }
 .hero__plane img { width: 100%; height: 100%; }
 .card { position: absolute; left: 56.9%; top: 47.7%; width: 22.4%; height: 23.6%; }
 .card input {
@@ -145,7 +145,7 @@ figcaption b { display: block; font-size: 18px; font-weight: 500; color: var(--i
 .prices li, .list li { border-top: 1px solid var(--ink); }
 .list button { width: 100%; padding: 15px 0; border: 0; background: none; text-align: left; font-size: 18px; cursor: pointer; transition: padding .5s var(--ease); }
 .list button:hover, .list button[aria-pressed="true"] { padding-left: 16px; }
-#kitchen-photo img { object-position: 15% 50%; }
+#kitchen-photo img { object-position: 22% 50%; }
 .zoom { width: 100%; height: 100%; transition: transform .9s var(--ease); }
 .prices a { display: grid; grid-template-columns: 1fr auto; gap: 2px 24px; padding: 18px 0; text-decoration: none; }
 .prices b, .prices strong { font-size: 20px; font-weight: 500; }
