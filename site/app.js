@@ -40,8 +40,7 @@
   cfg.packs.forEach(function (p) {
     var lab = document.createElement("label");
     lab.innerHTML = '<input type="radio" name="pack" value="' + p.id + '"' + (p.featured ? " checked" : "") + ">" +
-      "<span><b>" + p.name.replace(/^The /, "") + "</b><small>" + money(p.price) + "</small>" +
-      "<em>" + balls(p.qty) + (p.featured ? ", gift can" : "") + "</em></span>";
+      "<span><b>" + p.name + "</b><em>" + p.note + "</em><strong>" + money(p.price) + "</strong></span>";
     pick.appendChild(lab);
   });
 
@@ -150,7 +149,7 @@
     $("#ship-note").textContent = balls(p.qty) + ". " + (free ? "Includes GST and tracked delivery" :
       "+ " + money(cfg.delivery.shippingFee) + " tracked delivery") + (d.hasLogo ? ". Logo artwork confirmed by email before printing." : ".");
     $("#eta").innerHTML = "Arrives around <b>" + addDays(cfg.delivery.minDays) + " – " + addDays(cfg.delivery.maxDays) + "</b>";
-    $("#buybar-set").textContent = p.name + ", " + balls(p.qty);
+    $("#buybar-set").textContent = p.name;
     $("#buybar-total").textContent = money(p.price);
   }
 
@@ -303,19 +302,34 @@
   document.addEventListener("click", function (e) {
     var chip = e.target.closest("[data-idea]");
     if (chip) useIdea(JSON.parse(chip.dataset.idea));
-    var occ = e.target.closest(".occ .link");
-    if (occ) {
-      useIdea(JSON.parse(occ.closest(".occ").dataset.sample));
-      $("#design").scrollIntoView({ behavior: "smooth" });
-    }
   });
 
+  // ---------- Occasions: one ball, and the list decides what's printed on it ----------
+  var occList = $("#occ-list"), occStage = $("#occ-stage"), occPicked = null;
+  var occasions = $$("button", occList).map(function (btn) {
+    var c = document.createElement("canvas");
+    c.width = c.height = 900;
+    occStage.appendChild(c);
+    return { btn: btn, canvas: c, sample: JSON.parse(btn.dataset.sample) };
+  });
+  function showOccasion(o) { occasions.forEach(function (x) { x.canvas.classList.toggle("is-on", x === o); }); }
+  function pickOccasion(o) {
+    occPicked = o;
+    occasions.forEach(function (x) { x.btn.setAttribute("aria-pressed", x === o ? "true" : "false"); });
+    showOccasion(o);
+  }
+  occasions.forEach(function (o) {
+    o.btn.addEventListener("click", function () { pickOccasion(o); });
+    o.btn.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") showOccasion(o); });
+  });
+  occList.addEventListener("pointerleave", function () { showOccasion(occPicked); });
+  pickOccasion(occasions[0]);
+  $("#occ-use").addEventListener("click", function () { useIdea(occPicked.sample); });   // the link itself scrolls up to the designer
+
   function drawOccasions() {
-    $$(".occ").forEach(function (o) {
-      var s = JSON.parse(o.dataset.sample);
-      var c = $("canvas", o);
-      fitCanvas(c, 1100);
-      Ball.render(c, { lines: [s.line1, s.line2], font: s.font, ink: s.ink });
+    occasions.forEach(function (o) {
+      fitCanvas(o.canvas, 1400);
+      Ball.render(o.canvas, { lines: [o.sample.line1, o.sample.line2], font: o.sample.font, ink: o.sample.ink });
     });
   }
 

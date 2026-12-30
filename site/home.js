@@ -65,19 +65,6 @@
   fit();
   if (document.fonts) document.fonts.load('40px "Great Vibes"').then(startWriting, fit);
 
-  // ---------- The word pink hops when it comes into view, and again when touched ----------
-  Array.prototype.forEach.call(document.querySelectorAll(".hop"), function (el) {
-    function hop() { el.classList.add("is-hopping"); }
-    // Restart only after the last letter has landed.
-    el.addEventListener("animationend", function (e) { if (e.target === el.lastElementChild) el.classList.remove("is-hopping"); });
-    el.addEventListener("pointerenter", hop);
-    if (!("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting) { io.disconnect(); setTimeout(hop, 350); }
-    }, { threshold: 1, rootMargin: "0px 0px -12% 0px" });
-    io.observe(el);
-  });
-
   // ---------- Kitchen: point at a tool in the list and the photo moves in on it ----------
   var list = document.getElementById("kitchen-list"), frame = document.getElementById("kitchen-photo");
   var zoom = document.createElement("div");   // motion.js moves the img, so the zoom gets its own layer

@@ -34,14 +34,14 @@
         <div class="designer__stage">
           <div class="stage">
             <canvas class="ball-canvas stage__ball" id="preview" width="720" height="720" role="img" aria-label="Preview of your personalised pink tennis ball"></canvas>
+            <p class="preview-note">A preview. Ink on felt prints a touch softer.</p>
           </div>
-          <p class="preview-note">A preview. Ink on felt prints a touch softer than it looks on screen.</p>
         </div>
 
         <form class="designer__form" id="designer" novalidate>
           <header class="designer__head">
-            <h1 id="design-title">Tennis balls, printed with a name</h1>
-            <p>Two lines, up to fourteen letters each, a logo, or both. Delivery is included in the price.</p>
+            <h1 id="design-title"><span class="sr">Pink</span><span class="hop hop--cap" aria-hidden="true"><i style="--n:0">P</i><i style="--n:1">ı<svg viewBox="0 0 20 18"><path d="M10 17.5C4 13 .5 9.600.5 5.700.5 2.900 2.700.8 5.300.8 7.200.8 9 1.800 10 3.500 11 1.800 12.800.8 14.700.8c2.600 0 4.800 2.100 4.800 4.900 0 3.900-3.500 7.300-9.500 11.800z"/></svg></i><i style="--n:2">n</i><i style="--n:3">k</i></span> tennis balls, printed with a name</h1>
+            <p>Two lines of up to fourteen letters, a logo, or both. Delivery is included in the price.</p>
           </header>
           <p class="ideas__undo" id="idea-undo" role="status" hidden>Your design was replaced. <button type="button" class="link" id="idea-undo-btn">Undo</button></p>
 
@@ -133,60 +133,36 @@
     </section>
 
 
-    <section class="occasions" id="occasions" aria-labelledby="occ-title">
-      <div class="occasions__head">
+    <section class="split split--right occasions" id="occasions" aria-labelledby="occ-title">
+      <div class="split__text">
         <h2 id="occ-title">Where they end up</h2>
+        <ul class="list list--two" id="occ-list">
+          <li><button type="button" data-sample='{"line1":"Chloe & Jack","line2":"12.03.27","font":"script","ink":"wine"}'><b>Weddings</b><span>Both names and the date, one at each place</span></button></li>
+          <li><button type="button" data-sample='{"line1":"Bride Squad","line2":"","font":"serif","ink":"wine"}'><b>Hens and birthdays</b><span>One for every guest</span></button></li>
+          <li><button type="button" data-sample='{"line1":"Champion","line2":"2026","font":"caps","ink":"black"}'><b>Clubs and teams</b><span>A season trophy, or a thank-you for the coach</span></button></li>
+          <li><button type="button" data-sample='{"line1":"Love all","line2":"","font":"modern","ink":"black"}'><b>Keepsakes</b><span>A quiet message for the desk or the kit bag</span></button></li>
+        </ul>
+        <p class="aside"><a class="btn" id="occ-use" href="#design">Start from this one</a></p>
       </div>
-      <div class="occ-grid">
-        <article class="occ" data-sample='{"line1":"Chloe & Jack","line2":"12.03.27","font":"script","ink":"wine"}'>
-          <div class="occ__frame"><canvas class="ball-canvas occ__ball" width="360" height="360" aria-hidden="true"></canvas></div>
-          <div class="occ__text">
-            <h3>Weddings</h3>
-            <p>Favours with both your names and the date. A keepsake guests actually take home.</p>
-            <button class="link" type="button" aria-label="Use the wedding design">Start from this</button>
-          </div>
-        </article>
-        <article class="occ" data-sample='{"line1":"Bride Squad","line2":"","font":"serif","ink":"wine"}'>
-          <div class="occ__frame"><canvas class="ball-canvas occ__ball" width="360" height="360" aria-hidden="true"></canvas></div>
-          <div class="occ__text">
-            <h3>Hens &amp; birthdays</h3>
-            <p>One for every guest, in the colour of the party.</p>
-            <button class="link" type="button" aria-label="Use the hens design">Start from this</button>
-          </div>
-        </article>
-        <article class="occ" data-sample='{"line1":"Champion","line2":"2026","font":"caps","ink":"black"}'>
-          <div class="occ__frame"><canvas class="ball-canvas occ__ball" width="360" height="360" aria-hidden="true"></canvas></div>
-          <div class="occ__text">
-            <h3>Clubs &amp; teams</h3>
-            <p>Season trophies, pink ribbon rounds and thank-yous for the coach.</p>
-            <button class="link" type="button" aria-label="Use the club design">Start from this</button>
-          </div>
-        </article>
-        <article class="occ" data-sample='{"line1":"Love all","line2":"","font":"modern","ink":"black"}'>
-          <div class="occ__frame"><canvas class="ball-canvas occ__ball" width="360" height="360" aria-hidden="true"></canvas></div>
-          <div class="occ__text">
-            <h3>Keepsakes</h3>
-            <p>A quiet message in the kit bag, or a ball for the desk.</p>
-            <button class="link" type="button" aria-label="Use the keepsake design">Start from this</button>
-          </div>
-        </article>
-      </div>
+      <figure>
+        <div class="occ-stage" id="occ-stage" role="img" aria-label="Preview of the chosen design on a pink ball"></div>
+        <figcaption>Previews drawn by the designer above</figcaption>
+      </figure>
     </section>
 
-    <section class="how" id="how" aria-labelledby="how-title">
-      <blockquote class="how__quote">Printed one order at a time. Every logo is checked by a person, and proofed to you, before it goes to print.</blockquote>
-      <h2 id="how-title" class="how__title">How an order works</h2>
+    <section class="qa" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How an order works</h2>
       <ol class="steps">
-        <li><span class="steps__num" aria-hidden="true">I</span><h3>Personalise</h3><p>Choose your words, lettering and ink, and add a logo if you like.</p></li>
-        <li><span class="steps__num" aria-hidden="true">II</span><h3>Printed for you</h3><p>Each ball is printed to order. Logo orders get an artwork check by email first.</p></li>
-        <li><span class="steps__num" aria-hidden="true">III</span><h3>Delivered</h3><p>Tracked to anywhere in Australia or New Zealand, usually in about fourteen days. Anything damaged or misprinted, we replace.</p></li>
+        <li><h3>You choose</h3><p>Words, lettering, ink, and a logo if you have one.</p></li>
+        <li><h3>We print</h3><p>Every ball is printed to order. If there's a logo, we email you to confirm the artwork first.</p></li>
+        <li><h3>It arrives</h3><p>Tracked to anywhere in Australia or New Zealand, usually in about fourteen days. Anything damaged or misprinted, we replace or refund.</p></li>
       </ol>
     </section>
 
-    <section class="faq" id="faq" aria-labelledby="faq-title">
-      <div class="faq__aside">
+    <section class="qa" id="faq" aria-labelledby="faq-title">
+      <div>
         <h2 id="faq-title">Questions</h2>
-        <p>Anything else? <a data-mail href="#">Write to us</a> and we'll get back to you.</p>
+        <p class="intro">Anything else? <a data-mail href="#">Write to us</a>.</p>
       </div>
       <div class="faq__list">
         <details>
