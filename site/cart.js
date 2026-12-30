@@ -142,7 +142,7 @@
         else location.href = "tennis-balls.html?edit=" + encodeURIComponent(it.id);
       });
       var remove = document.createElement("button");
-      remove.type = "button"; remove.className = "link"; remove.textContent = "Remove";
+      remove.type = "button"; remove.className = "link link--quiet bag-item__remove"; remove.textContent = "Remove";
       remove.addEventListener("click", function () { removeItem(it.id); });
       actions.append(edit, remove);
 
@@ -160,7 +160,7 @@
     if (memoryOnly) $("bag-error").textContent = "Your browser's storage is full, so this bag will be lost if you close the page. Check out before leaving.";
     // Until card payments are live, say plainly that the order goes by email.
     var byEmail = !workerReady();
-    $("bag-checkout").textContent = byEmail ? "Email my order" : "Checkout";
+    $("bag-checkout").textContent = "Checkout · " + money(subtotal());
     $("bag-how").hidden = !byEmail;
     $("bag-how-logo").hidden = !items.some(function (it) { return it.logo; });
     $("bag-secure").hidden = byEmail;
@@ -205,24 +205,11 @@
   // ---------- Checkout ----------
   function workerReady() { return cfg.checkout.provider === "worker" && !!cfg.checkout.endpoint; }
 
-  function emailOrder() {
-    var lines = ["Hi Pinkaholic, I'd like to order:", ""];
-    items.forEach(function (it, i) {
-      var set = setOf(it.set);
-      lines.push((i + 1) + ". " + set.name + " × " + it.qty + " (" + money(set.price * it.qty) + ")");
-      summary(it).forEach(function (s) { lines.push("   " + s); });
-      if (it.logo) lines.push("   Logo printed in " + (it.logoInk === "original" ? "its original colours" : "the ink colour") + " (file attached)");
-      lines.push("");
-    });
-    lines.push("Subtotal: " + money(subtotal()), "", "Deliver to (name, address, phone):", "");
-    return "mailto:" + cfg.contactEmail + "?subject=" + encodeURIComponent("Pinkaholic order (" + count() + (count() === 1 ? " set)" : " sets)")) + "&body=" + encodeURIComponent(lines.join("\n"));
-  }
-
   function checkout() {
     var btn = $("bag-checkout"), err = $("bag-error");
     err.hidden = true;
     if (!workerReady()) {
-      window.location.href = emailOrder();
+      window.location.href = "checkout.html";
       return;
     }
     btn.disabled = true;
@@ -244,7 +231,7 @@
       err.textContent = e.message || "We couldn't reach checkout. Check your connection and try again.";
       err.hidden = false;
       btn.disabled = false;
-      btn.textContent = "Checkout";
+      btn.textContent = "Checkout · " + money(subtotal());
     });
   }
 
@@ -283,6 +270,8 @@
       }
       save();
       open();
+      var b = $("bag-open");
+      b.classList.remove("is-pulse"); void b.offsetWidth; b.classList.add("is-pulse");
     },
     has: function (id) { return items.some(function (it) { return it.id === id; }); },
     get: function (id) { return items.filter(function (it) { return it.id === id; })[0]; },

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="robots" content="noindex">
+  <title>Checkout | Pinkaholic</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="co-page">
+  <!-- A closed checkout: the logo and a way back to the bag, nothing else to choose from -->
+  <header class="top top--co">
+    <a class="top__logo" href="./" aria-label="Pinkaholic home"><img src="assets/logo.svg" alt="" width="200" height="54"></a>
+    <a class="co-back" href="tennis-balls.html#bag">Back to your bag</a>
+  </header>
+
+  <main class="co" id="co">
+    <ol class="co-steps" aria-label="Checkout progress">
+      <li class="is-done"><span>Bag</span></li>
+      <li class="is-on" aria-current="step"><span>Your details</span></li>
+      <li><span>Done</span></li>
+    </ol>
+
+    <div class="co__grid">
+      <!-- Order summary: first on a phone (folded), on the right on a wide screen -->
+      <aside class="co-sum" aria-labelledby="sum-title">
+        <details class="co-sum__fold" id="sum-fold" open>
+          <summary><span id="sum-title">Your order</span><strong id="sum-total-top"></strong></summary>
+          <ul class="co-sum__items" id="sum-items"></ul>
+          <a class="link co-sum__edit" href="tennis-balls.html#bag">Change your bag</a>
+        </details>
+        <dl class="co-sum__lines">
+          <div><dt>Subtotal</dt><dd id="sum-sub"></dd></div>
+          <div><dt>Tracked delivery, AU &amp; NZ</dt><dd>Included</dd></div>
+          <div class="co-sum__total"><dt>Total</dt><dd id="sum-total"></dd></div>
+          <div class="co-sum__gst"><dt>Includes GST</dt><dd id="sum-gst"></dd></div>
+        </dl>
+        <p class="co-sum__eta" id="sum-eta"></p>
+      </aside>
+
+      <form class="co-form" id="co-form" novalidate>
+        <h1>Your details</h1>
+        <p class="co-form__lede">Nothing is charged today. We check every design by hand, then email you a proof and a secure payment link within one business day.</p>
+
+        <div class="co-errors" id="co-errors" role="alert" tabindex="-1" hidden>
+          <p><b>Please check <span id="co-errors-n"></span></b></p>
+          <ul id="co-errors-list"></ul>
+        </div>
+
+        <section class="co-group" aria-labelledby="g1">
+          <h2 id="g1"><span>1</span>Contact</h2>
+          <div class="cf">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-help email-err">
+            <p class="cf__help" id="email-help">Your proof and payment link go here.</p>
+            <p class="cf__err" id="email-err" hidden></p>
+          </div>
+          <div class="cf">
+            <label for="phone">Mobile <span class="opt">optional, for the courier</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="phone-err">
+            <p class="cf__err" id="phone-err" hidden></p>
+          </div>
+        </section>
+
+        <section class="co-group" aria-labelledby="g2">
+          <h2 id="g2"><span>2</span>Delivery</h2>
+          <fieldset class="cf">
+            <legend>Country</legend>
+            <div class="seg seg--two">
+              <label><input type="radio" name="country" value="AU" checked><span>Australia</span></label>
+              <label><input type="radio" name="country" value="NZ"><span>New Zealand</span></label>
+            </div>
+          </fieldset>
+          <div class="cf">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="shipping name" required aria-describedby="name-err">
+            <p class="cf__err" id="name-err" hidden></p>
+          </div>
+          <div class="cf">
+            <label for="line1">Street address</label>
+            <input id="line1" name="line1" type="text" autocomplete="shipping address-line1" required aria-describedby="line1-err">
+            <p class="cf__err" id="line1-err" hidden></p>
+          </div>
+          <button type="button" class="link co-more" id="line2-add" aria-controls="line2-wrap" aria-expanded="false">Add an apartment, unit or company</button>
+          <div class="cf" id="line2-wrap" hidden>
+            <label for="line2">Apartment, unit or company <span class="opt">optional</span></label>
+            <input id="line2" name="line2" type="text" autocomplete="shipping address-line2">
+          </div>
+          <div class="cf-row">
+            <div class="cf cf--grow">
+              <label for="city" id="city-label">Suburb</label>
+              <input id="city" name="city" type="text" autocomplete="shipping address-level2" required aria-describedby="city-err">
+              <p class="cf__err" id="city-err" hidden></p>
+            </div>
+            <div class="cf cf--state" id="state-wrap">
+              <label for="state">State</label>
+              <select id="state" name="state" autocomplete="shipping address-level1" aria-describedby="state-err state-note">
+                <option value="">Choose</option>
+                <option>ACT</option><option>NSW</option><option>NT</option><option>QLD</option>
+                <option>SA</option><option>TAS</option><option>VIC</option><option>WA</option>
+              </select>
+              <p class="cf__err" id="state-err" hidden></p>
+            </div>
+            <div class="cf cf--post">
+              <label for="postcode">Postcode</label>
+              <input id="postcode" name="postcode" type="text" autocomplete="shipping postal-code" inputmode="numeric" maxlength="4" required aria-describedby="postcode-err state-note">
+              <p class="cf__err" id="postcode-err" hidden></p>
+            </div>
+          </div>
+          <p class="cf__help" id="state-note" role="status"></p>
+
+          <div class="cf">
+            <label for="needed">Need it by a date? <span class="opt">optional</span></label>
+            <input id="needed" name="needed" type="date" aria-describedby="needed-help">
+            <p class="cf__help" id="needed-help">For a wedding or an event. We'll tell you straight away if it's tight.</p>
+          </div>
+
+          <label class="co-check"><input type="checkbox" id="gift"> This is a gift</label>
+          <div class="cf co-gift" id="gift-wrap" hidden>
+            <label for="gift-note">Gift note <span class="opt">optional, we include it with the parcel</span></label>
+            <textarea id="gift-note" name="giftNote" rows="3" maxlength="240" aria-describedby="gift-count"></textarea>
+            <p class="cf__help" id="gift-count"></p>
+          </div>
+        </section>
+
+        <section class="co-group co-group--last" aria-labelledby="g3">
+          <h2 id="g3"><span>3</span>Send</h2>
+          <ol class="co-next">
+            <li><b>Today</b> We check your words and any logo.</li>
+            <li><b id="next-proof"></b> You get a proof and a secure payment link by email.</li>
+            <li><b id="next-arrive"></b> Printed, then tracked to your door.</li>
+          </ol>
+          <!-- A field people never see; bots fill it in -->
+          <div class="hp" aria-hidden="true"><label>Website <input name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn btn--wide co-send" type="submit" id="co-send">Send my order</button>
+          <p class="co-legal">By sending you agree to our <a href="policies.html#shipping">delivery</a>, <a href="policies.html#returns">returns</a> and <a href="policies.html#privacy">privacy</a> policies.</p>
+          <div class="co-fail" id="co-fail" role="alert" hidden>
+            <p id="co-fail-msg"></p>
+            <a class="btn btn--line btn--wide" id="co-fail-mail" href="#">Email the order instead</a>
+            <p class="cf__help">This opens your email app with the order and your address filled in. Your bag stays here until you've sent it.</p>
+          </div>
+        </section>
+      </form>
+    </div>
+
+    <div class="co-empty" id="co-empty" hidden>
+      <img src="assets/rose-leaves.svg" alt="" width="110" height="90">
+      <h1>Your bag is empty</h1>
+      <p>Choose a set, type a name or two, and it waits in your bag until you're ready.</p>
+      <a class="btn" href="tennis-balls.html">Print a name on one</a>
+    </div>
+  </main>
+
+  <footer class="foot foot--co">
+    <p class="foot__small">© <span data-year>2026</span> Pinkaholic. Prices in Australian dollars, GST included. <a data-mail href="#">Questions? Write to us</a>.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="site.js"></script>
+  <script src="checkout.js"></script>
+</body>
+</html>
