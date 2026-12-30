@@ -2,7 +2,7 @@
 window.PINKAHOLIC = {
   currency: "AUD",
   contactEmail: "hello@pinkaholic.com.au",
-  instagram: "https://www.instagram.com/pinkaholic.au",
+  instagram: "",   // Full link to the account. While it is empty, the Instagram links stay hidden.
 
   // Delivery promise shown under the order button (calendar days from today).
   // Prices include shipping. To charge shipping on small orders, set shippingFee and freeShippingFrom (AUD).
