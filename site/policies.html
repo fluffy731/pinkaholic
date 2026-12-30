@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F9D5DF">
+  <meta name="theme-color" content="#FFFFFF">
   <title>Shipping, returns &amp; privacy | Pinkaholic</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="doc-page">
   <header class="top">
     <a class="top__logo" href="./" aria-label="Pinkaholic home"><img src="assets/logo.svg" alt="" width="200" height="54"></a>
-    <a class="btn" href="./#design">Design yours</a>
+    <a class="btn" href="tennis-balls.html">Print a name on one</a>
   </header>
 
   <main class="doc">
     <h1>Shipping, returns &amp; privacy</h1>
-    <p class="draft"><b>Draft.</b> Check these policies with your accountant or a lawyer before launch, and add your ABN and business name.</p>
 
     <h2 id="shipping">Shipping</h2>
     <p>We ship to every address in Australia and New Zealand. Each order is printed for you, then sent with tracking. Most orders arrive in about 14 days. We show an estimated delivery window before you pay. It's an estimate, not a guarantee, but if your order hasn't arrived 25 days after you placed it, contact us and we'll chase it, reprint it or refund you.</p>
@@ -38,22 +39,24 @@
   </main>
 
   <footer class="foot">
-    <img class="foot__logo" src="assets/logo-on-dark.svg" alt="Pinkaholic" width="240" height="64">
     <nav class="foot__nav" aria-label="Footer">
-      <a href="policies.html#shipping">Shipping</a>
-      <a href="policies.html#returns">Returns</a>
-      <a href="policies.html#privacy">Privacy</a>
-      <a data-mail href="#">Contact</a>
+      <ul>
+        <li><a href="./#shop">Shop</a></li>
+        <li><a href="tennis-balls.html">Tennis balls</a></li>
+      </ul>
+      <ul>
+        <li><a href="policies.html#shipping">Delivery</a></li>
+        <li><a href="policies.html#returns">Returns</a></li>
+        <li><a href="policies.html#privacy">Privacy</a></li>
+      </ul>
+      <ul>
+        <li><a data-insta href="#">Instagram</a></li>
+        <li><a data-mail href="#">Write to us</a></li>
+      </ul>
     </nav>
-    <p class="foot__small">© <span data-year>2026</span> Pinkaholic. Prices in AUD and include GST.</p>
+    <p class="foot__small">© <span data-year>2026</span> Pinkaholic. Prices in Australian dollars, GST included.</p>
   </footer>
   <script src="config.js"></script>
-  <script>
-    (function () {
-      var email = (window.PINKAHOLIC || {}).contactEmail || "hello@pinkaholic.com.au";
-      document.querySelectorAll("[data-mail]").forEach(function (a) { a.href = "mailto:" + email; });
-      document.querySelectorAll("[data-year]").forEach(function (s) { s.textContent = new Date().getFullYear(); });
-    })();
-  </script>
+  <script src="site.js"></script>
 </body>
 </html>

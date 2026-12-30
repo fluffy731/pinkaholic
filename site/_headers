@@ -1,0 +1,3 @@
+# Cloudflare. Keep the workers.dev copies out of search results; only pinkaholic.com.au should be listed.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

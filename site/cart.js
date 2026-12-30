@@ -139,6 +139,7 @@
       edit.addEventListener("click", function () {
         close();
         if (window.PinkaholicDesigner) window.PinkaholicDesigner.load(it);
+        else location.href = "tennis-balls.html?edit=" + encodeURIComponent(it.id);
       });
       var remove = document.createElement("button");
       remove.type = "button"; remove.className = "link"; remove.textContent = "Remove";
@@ -284,6 +285,7 @@
       open();
     },
     has: function (id) { return items.some(function (it) { return it.id === id; }); },
+    get: function (id) { return items.filter(function (it) { return it.id === id; })[0]; },
     open: open
   };
 })();

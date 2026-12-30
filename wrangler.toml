@@ -1,0 +1,14 @@
+# The website on Cloudflare Workers: serves the files in site/, with no code of its own.
+# The checkout is a separate Worker with its own settings in worker/wrangler.toml.
+# Keep this file as .toml: Wrangler prefers .json and .jsonc files even from a parent folder,
+# so a wrangler.jsonc here would make `wrangler deploy` in worker/ deploy the website instead.
+name = "pinkaholic"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = true
+
+[previews]
+
+[assets]
+directory = "./site"
+not_found_handling = "404-page"
