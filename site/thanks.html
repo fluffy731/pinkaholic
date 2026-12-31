@@ -21,11 +21,29 @@
   </header>
 
   <main class="doc thanks">
-    <img src="assets/rose-leaves.svg" alt="" width="150" height="122">
-    <h1>Thank you.</h1>
-    <p class="lede">Your order is in. You'll get a receipt by email now, and a tracking link once your balls are printed and on their way. Most orders arrive in about 14 days.</p>
-    <p id="your-text" hidden></p>
-    <a class="btn" href="./">Back to Pinkaholic</a>
+    <!-- After a paid Stripe checkout -->
+    <div id="paid">
+      <img src="assets/rose-leaves.svg" alt="" width="150" height="122">
+      <h1>Thank you.</h1>
+      <p class="lede">Your order is in. You'll get a receipt by email now, and a tracking link once your balls are printed and on their way. Most orders arrive in about 14 days.</p>
+      <p id="your-text" hidden></p>
+      <a class="btn" href="./">Back to Pinkaholic</a>
+    </div>
+
+    <!-- After an order sent from the checkout page: nothing paid yet -->
+    <div id="sent" hidden>
+      <ul class="thanks__balls" id="sent-balls"></ul>
+      <h1>It's with us.</h1>
+      <p class="lede">Order <b class="thanks__ref" id="sent-ref"></b>. Nothing has been charged. Here's what happens next.</p>
+      <ol class="thanks__steps">
+        <li><b>Today</b>We check your words, spelling and any logo by hand.</li>
+        <li><b id="sent-proof"></b>A proof and a secure payment link arrive at <span id="sent-email"></span>. Spotted a typo? Reply to that email and we'll fix it.</li>
+        <li><b id="sent-print">Once you've paid</b>We print your balls and send them with tracking.</li>
+        <li><b id="sent-arrive"></b>Your parcel arrives.</li>
+      </ol>
+      <p class="hint" id="sent-help">Nothing by then? Check your spam folder, or <a data-mail="Order" href="#">write to us</a> with your order number.</p>
+      <a class="btn" href="./">Back to Pinkaholic</a>
+    </div>
   </main>
 
   <footer class="foot">
@@ -49,12 +67,46 @@
   <script src="config.js"></script>
   <script src="site.js"></script>
   <script>
-    // After a paid Stripe checkout: show what was ordered, then empty the bag.
     (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var params = new URLSearchParams(location.search);
+      function nice(d) { return d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }); }
+      function plus(days) { var d = new Date(); d.setDate(d.getDate() + days); return d; }
+
+      // Sent from the checkout page: show the order, its number and the next steps with dates
+      if (params.get("ref")) {
+        $("paid").hidden = true;
+        $("sent").hidden = false;
+        var last = {};
+        try { last = JSON.parse(sessionStorage.getItem("pinkaholic-last-order") || "{}"); } catch (e) {}
+        $("sent-ref").textContent = params.get("ref");
+        $("sent-email").textContent = last.email || "your email";
+        var d = plus(1); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+        $("sent-proof").textContent = "By " + nice(d);
+        var cfg = window.PINKAHOLIC.delivery;
+        $("sent-arrive").textContent = "Around " + nice(plus(cfg.minDays)) + " – " + nice(plus(cfg.maxDays));
+        (last.items || []).forEach(function (it, i) {
+          var li = document.createElement("li");
+          var img = document.createElement("img");
+          img.src = it.thumb || "assets/favicon.svg"; img.alt = ""; img.width = 120; img.height = 120;
+          img.style.animationDelay = (i * 0.12) + "s";
+          var cap = document.createElement("span");
+          cap.textContent = it.words + (it.qty > 1 ? " × " + it.qty : "");
+          li.append(img, cap);
+          $("sent-balls").appendChild(li);
+        });
+        if (!(last.items || []).length) {
+          var rose = document.createElement("li");
+          rose.innerHTML = '<img src="assets/rose-leaves.svg" alt="" width="120" height="98" style="background:none">';
+          $("sent-balls").appendChild(rose);
+        }
+        return;
+      }
+
+      // After a paid Stripe checkout: show what was ordered, then empty the bag.
       try {
-        var params = new URLSearchParams(location.search);
         var bag = JSON.parse(localStorage.getItem("pinkaholic-bag") || "[]");
-        var p = document.getElementById("your-text");
+        var p = $("your-text");
         if (bag.length) {
           var words = bag.map(function (it) {
             return [it.line1, it.line2].filter(Boolean).join(" / ") || "your logo";

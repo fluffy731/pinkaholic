@@ -1,8 +1,10 @@
-# The website on Cloudflare Workers: serves the files in site/, with no code of its own.
-# The checkout is a separate Worker with its own settings in worker/wrangler.toml.
+# The website on Cloudflare Workers: serves the files in site/. A small Worker (edge/index.js)
+# answers /api/* only, for orders sent from the checkout page.
+# The Stripe checkout is a separate Worker with its own settings in worker/wrangler.toml.
 # Keep this file as .toml: Wrangler prefers .json and .jsonc files even from a parent folder,
 # so a wrangler.jsonc here would make `wrangler deploy` in worker/ deploy the website instead.
 name = "pinkaholic"
+main = "edge/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = true
@@ -11,4 +13,15 @@ preview_urls = true
 
 [assets]
 directory = "./site"
+binding = "ASSETS"
 not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+[vars]
+ORDER_FROM = "orders@pinkaholic.com.au"
+
+# Orders are emailed through Cloudflare Email Routing. The receiving address is a secret,
+# ORDER_INBOX, set once in the dashboard so it stays out of this public repository.
+# It must be a verified destination address under Email Routing.
+[[send_email]]
+name = "ORDERS"
