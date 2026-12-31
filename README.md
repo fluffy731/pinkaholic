@@ -3,8 +3,8 @@
 Personalised pink tennis balls, delivered across Australia and New Zealand.
 
 - Live site: https://pinkaholic.com.au
-- Hosting: moving from GitHub Pages to Cloudflare. Steps and settings are in [docs/domain-setup.md](docs/domain-setup.md).
-- Every push to `main` that changes `site/` publishes to the live site. GitHub Pages stays on until the domain is confirmed on Cloudflare.
+- Hosting: Cloudflare Workers (static files in `site/`). Setup and DNS notes are in [docs/domain-setup.md](docs/domain-setup.md).
+- Every push to `main` publishes to the live site through Cloudflare's build. GitHub Pages was switched off on 31 December 2026.
 
 ## Where things are
 
