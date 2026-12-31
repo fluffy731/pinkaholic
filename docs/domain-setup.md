@@ -4,7 +4,7 @@
 
 Cloudflare's dashboard now sets new sites up as a **Worker with static files** instead of a Pages project. For this site that means the same files, still free, with slightly different screens.
 
-**Status:** GitHub Pages is still serving the live site. It stays on until the domain is confirmed working on Cloudflare (step 5).
+**Status (31 December 2026):** done. pinkaholic.com.au runs on Cloudflare, and GitHub Pages is unpublished, with `.github/workflows/pages.yml` removed. The `_github-pages-challenge-fluffy731` TXT record stays, so nobody else can claim the domain on GitHub.
 
 The order matters: done in sequence, these steps keep the site up apart from a possible short gap in step 4.
 
@@ -62,11 +62,11 @@ Check on a phone using mobile data as well as on a computer:
 - the ball designer, the bag and "Email my order" work
 - email at the domain still arrives
 
-Once Solomon confirms, remove `.github/workflows/pages.yml` and turn Pages off in the repo's settings. Until then, leave both alone.
+Done on 31 December 2026: Pages unpublished and `pages.yml` removed.
 
 ## Undoing the move
 
-Put GoDaddy's original nameservers back (they're on the backup screenshot). The old records at GoDaddy still point to GitHub Pages, so the site returns there within a day.
+Put GoDaddy's original nameservers back (ns59/ns60.domaincontrol.com). GitHub Pages is now unpublished, so it would also need re-publishing in the repo's Pages settings and `pages.yml` restoring from git history.
 
 ## Good to know
 
