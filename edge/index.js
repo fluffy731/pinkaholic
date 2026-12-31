@@ -15,7 +15,7 @@ import { validateBag } from "../worker/src/index.js";
 import { SETS, FONTS, INKS } from "../worker/src/prices.js";
 
 const MAX_BODY = 12_000_000;
-const MAX_THUMB = 120_000;
+const MAX_THUMB = 400_000;
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const POSTCODE = { AU: /^\d{4}$/, NZ: /^\d{4}$/ };
 const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
@@ -106,6 +106,25 @@ export function orderText(ref, details, items) {
   return { text: L.join("\n"), total };
 }
 
+// Attachments go as raw bytes, so there's no doubt about how the base64 is read
+function bytes(dataUrl) {
+  const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+// The plain-text order, with each design's picture above it
+export function orderHtml(text, previews) {
+  const pics = previews.map((cid, i) => cid
+    ? `<td style="padding:0 12px 12px 0;text-align:center;font:13px sans-serif;color:#6E5E62"><img src="cid:${cid}" width="160" height="160" alt="Design ${i + 1}" style="display:block;background:#E9D3CF"><br>Design ${i + 1}</td>`
+    : "").join("");
+  return `<div>${pics ? `<table role="presentation" cellspacing="0" cellpadding="0"><tr>${pics}</tr></table>` : ""}` +
+    `<pre style="font:14px/1.5 -apple-system,Segoe UI,Arial,sans-serif;white-space:pre-wrap;margin:0">${esc(text)}</pre></div>`;
+}
+
 async function order(request, env) {
   const size = Number(request.headers.get("content-length") || 0);
   if (size > MAX_BODY) return json({ error: "Your logo files are too large to send. Please email them to us instead.", fallback: true }, 413);
@@ -128,11 +147,16 @@ async function order(request, env) {
   const ref = reference();
   const { text, total } = orderText(ref, who.details, bag.items);
   const attachments = [];
+  const previews = [];
   bag.items.forEach((it, i) => {
-    if (it.logo) attachments.push({ filename: `logo-${i + 1}.png`, type: "image/png", disposition: "attachment", content: it.logo.split(",")[1] });
+    if (it.logo) attachments.push({ filename: `logo-${i + 1}.png`, type: "image/png", disposition: "attachment", content: bytes(it.logo) });
     const thumb = body.items[i] && body.items[i].thumb;
     const m = typeof thumb === "string" && thumb.length < MAX_THUMB && /^data:image\/(webp|png);base64,/.exec(thumb);
-    if (m) attachments.push({ filename: `preview-${i + 1}.${m[1]}`, type: `image/${m[1]}`, disposition: "attachment", content: thumb.split(",")[1] });
+    if (m) {
+      // Shown in the email itself as well as attached, so each design can be seen at a glance
+      attachments.push({ filename: `preview-${i + 1}.${m[1]}`, type: `image/${m[1]}`, disposition: "inline", contentId: `preview-${i + 1}`, content: bytes(thumb) });
+      previews[i] = `preview-${i + 1}`;
+    }
   });
 
   await env.ORDERS.send({
@@ -141,6 +165,7 @@ async function order(request, env) {
     replyTo: { email: who.details.email, name: who.details.name },
     subject: `New order ${ref}: ${who.details.name}, ${money(total)}`,
     text,
+    html: orderHtml(text, previews),
     attachments: attachments.slice(0, 32)
   });
   return json({ ref, total: total / 100 });

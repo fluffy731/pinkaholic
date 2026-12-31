@@ -284,6 +284,25 @@
     location.href = "thanks.html?ref=" + encodeURIComponent(ref);
   }
 
+  // Email apps don't all show WebP pictures, so the previews travel as PNG
+  function toPng(list) {
+    return Promise.all(list.map(function (it) {
+      if (!it.thumb || it.thumb.indexOf("data:image/png") === 0) return null;
+      return new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement("canvas");
+          c.width = img.naturalWidth || 220; c.height = img.naturalHeight || 220;
+          c.getContext("2d").drawImage(img, 0, 0);
+          try { it.thumb = c.toDataURL("image/png"); } catch (e) {}
+          resolve();
+        };
+        img.onerror = function () { resolve(); };
+        img.src = it.thumb;
+      });
+    }));
+  }
+
   var sending = false;
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -339,7 +358,10 @@
       $("co-fail").scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
-    fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    toPng(payload.items)
+      .then(function () {
+        return fetch("/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (res.ok && data.ref) return done(data.ref, d);

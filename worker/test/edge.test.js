@@ -1,7 +1,7 @@
 // The website Worker's order endpoint (edge/index.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import edge, { validateDetails, orderText, reference } from "../../edge/index.js";
+import edge, { validateDetails, orderText, orderHtml, reference } from "../../edge/index.js";
 
 const good = {
   customer: { email: " Chloe@Example.com ", phone: "0400 000 000" },
@@ -57,4 +57,16 @@ test("a filled honeypot is thanked but not sent", async () => {
   const [status] = await post({ ...good, website: "spam" }, { ORDERS: { send: async (m) => sent.push(m) }, ORDER_INBOX: "x@example.com" });
   assert.equal(status, 200);
   assert.equal(sent.length, 0);
+});
+
+test("previews go inline as PNG, shown in the email body", async () => {
+  const sent = [];
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  await post({ ...good, items: [{ ...good.items[0], thumb: png }] }, { ORDERS: { send: async (m) => sent.push(m) }, ORDER_INBOX: "x@example.com" });
+  const a = sent[0].attachments[0];
+  assert.ok(a.content instanceof Uint8Array && a.content[1] === 0x50);
+  assert.equal(a.filename, "preview-1.png");
+  assert.equal(a.disposition, "inline");
+  assert.match(sent[0].html, /cid:preview-1/);
+  assert.match(orderHtml("<b>&", []), /&lt;b&gt;&amp;/);
 });
